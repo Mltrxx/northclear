@@ -188,3 +188,7 @@ footer .wrap{border-top:0;position:relative}footer .wrap::before{content:"";posi
 footer a{display:inline-flex;align-items:center;min-height:44px}footer .wrap{row-gap:0}.logo{min-height:44px}
 @media(max-width:600px){footer .wrap{column-gap:12px}}
 body:has(.legal){min-height:100svh;display:flex;flex-direction:column}body:has(.legal) main{flex:1}
+
+/* Celular: titulos y textos centrados. Listas, tablas y preguntas a la izquierda. */
+@media(max-width:700px){.l,.l+.l{margin-left:0}.hero .wrap>div:first-child,.feed h2,.feed>p,.where,.whead,.note,h2.t,.in,.c>h3,.c>p,.ahead,.cont>div:first-child,.flow figcaption,.how li,.price .wrap>div,.price .from,.price .big,.end .wrap{text-align:center}.hero .lead,.whead p,.in,.c>h3,.c>p,.ahead h3,.ahead p,.cont p,.how li p,.feed h2,.end p{margin-inline:auto}.acts,.where ul,.plats,.chips{justify-content:center}.where{justify-items:center;align-items:center}}
+@media(max-width:700px){.where>p{width:100%;text-align:center}.rep h2.t .l,.end h2.t .l,.ques h2.t .l{display:inline}.versus h3,.sheet .hd,.roas>b,.roas>span,.k>p{text-align:center}.sheet .hd{justify-content:center}.roas>b,.roas>span{display:block}}
