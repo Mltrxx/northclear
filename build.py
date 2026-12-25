@@ -2,6 +2,7 @@
 from pathlib import Path
 MAIL='info@northclearmedia.com'   # reenvio en Porkbun a Outlook, probado el 23 dic 2026
 BOOK='https://book.northclearmedia.com/booking-new-clients'   # TidyCal con dominio propio (CNAME book en Porkbun)
+GTM='GTM-M6MR32T5'   # Tag Manager. GA4: G-PCQP0QC0Q5
 LIVE=True    # True el dia que se publica: quita noindex y pone la fecha en privacidad y terminos
 DATE='December 24, 2026'   # al publicar, por ejemplo: 'January 4, 2027'
 assert not LIVE or DATE!='DRAFT', 'Falta poner DATE'
@@ -22,8 +23,8 @@ QA=[('What does Northclear Media do?','Northclear Media plans, runs and tracks p
 ('What happens after I book a call?','You pick a time and answer a few short questions about your business, so the call starts with your case and not with a sales pitch.')]
 FAQ=''.join(f'<details{" open" if n==0 else ""}><summary>{q}</summary><p>{a}</p></details>' for n,(q,a) in enumerate(QA))
 SITE='https://northclearmedia.com/'
-import json
-LD=json.dumps({'@context':'https://schema.org','@graph':[{'@type':'ProfessionalService','@id':SITE+'#org','name':'Northclear Media','url':SITE,'logo':SITE+'assets/icon.png','image':SITE+'assets/share.png','email':MAIL,'description':'Paid ads agency in British Columbia, Canada. Strategy, campaigns, conversion tracking and monthly reports for Google Ads, Meta Ads and other platforms.','areaServed':{'@type':'Country','name':'Canada'},'knowsAbout':['Google Ads','Meta Ads','Conversion tracking','Marketing automation'],'makesOffer':[{'@type':'Offer','itemOffered':{'@type':'Service','name':n,'description':d}} for n,d in [('Paid ads management','Strategy, ads, campaigns and ongoing improvements on Google, Meta and other platforms.'),('Conversion tracking','Tracking for bookings, calls, forms and online sales.'),('Marketing automations','Automatic replies and follow-ups for new leads.'),('Ad content creation','Short videos and photos made for ads.')]]},
+import json,re
+LD=json.dumps({'@context':'https://schema.org','@graph':[{'@type':'ProfessionalService','@id':SITE+'#org','name':'Northclear Media','url':SITE,'logo':SITE+'assets/icon.png','image':SITE+'assets/share.png','email':MAIL,'description':'Paid ads agency in British Columbia, Canada. Strategy, campaigns, conversion tracking and monthly reports for Google Ads, Meta Ads and other platforms.','address':{'@type':'PostalAddress','addressRegion':'BC','addressCountry':'CA'},'areaServed':[{'@type':'AdministrativeArea','name':'British Columbia'},{'@type':'Country','name':'Canada'}],'knowsAbout':['Google Ads','Meta Ads','Conversion tracking','Marketing automation'],'makesOffer':[{'@type':'Offer','itemOffered':{'@type':'Service','name':n,'description':d}} for n,d in [('Paid ads management','Strategy, ads, campaigns and ongoing improvements on Google, Meta and other platforms.'),('Conversion tracking','Tracking for bookings, calls, forms and online sales.'),('Marketing automations','Automatic replies and follow-ups for new leads.'),('Ad content creation','Short videos and photos made for ads.')]]},
 {'@type':'WebSite','@id':SITE+'#web','url':SITE,'name':'Northclear Media','publisher':{'@id':SITE+'#org'}},
 {'@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in QA]}]},ensure_ascii=False)
 LOGO={
@@ -35,20 +36,35 @@ LOGO={
  'google':'<svg viewBox="0 0 48 48" role="img" aria-label="Google"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>'}
 _i=lambda p:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'
 I={'chat':_i('<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9.5h8M8 12.5h5"/>'),'cal':_i('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/>'),'clock':_i('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),'play':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>'}
+# Medicion: Tag Manager. Publicidad apagada (no hay anuncios); en Europa y Reino Unido tampoco se guardan cookies de Analytics.
+EU='AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH'.split()
+TAG_HEAD='''<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:'''+json.dumps(EU)+'''});
+gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','GTM_ID');</script>'''.replace('GTM_ID',GTM)
+TAG_BODY=f'<noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>'
+def locs(h):
+    # Marca cada boton de agendar o correo con la seccion donde esta, para saber cual funciona
+    out=[];cur='other'
+    for part in re.split(r'(?=<header|<section|<footer|<main)',h):
+        m=re.match(r'<(header|footer|main)|<section class="([\w-]+)',part)
+        if m: cur=m[1] or m[2]
+        out.append(re.sub(r'<a (?=[^>]*href="(?:'+re.escape(BOOK)+'|mailto:))',f'<a data-loc="{cur}" ',part))
+    return ''.join(out)
 def page(title,desc,body,home=False,f=''):
-    p='' if home else 'index.html'
+    p='' if home else '/'
     ld=f'<script type="application/ld+json">{LD}</script>' if home else ''
-    return f'''<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return locs(f'''<!DOCTYPE html>
+<html lang="en-CA"><head><meta charset="utf-8">{TAG_HEAD}<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}">{'' if LIVE and f!="404.html" else '<meta name="robots" content="noindex">'}
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:type" content="website"><meta property="og:url" content="{SITE}{f}"><meta property="og:image" content="{SITE}assets/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Northclear Media. Know which ads bring you clients."><meta property="og:site_name" content="Northclear Media"><meta name="theme-color" content="#0B1530"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{SITE}{f}">{ld}<link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&text=northclear&display=swap"><link rel="stylesheet" href="style.css?v=2"></head>
-<body><a class="skip" href="#main">Skip to content</a>
+<body>{TAG_BODY}<a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap"><a class="logo" href="{p or '#main'}" aria-label="Northclear Media, home">{ICON('#fff','#FF8A5C')}northclear</a>
 <nav aria-label="Main"><a href="{p}#services">Services</a><a href="{p}#report">Your report</a><a href="{p}#price">Pricing</a><a href="{p}#faq">Questions</a></nav><a class="btn" href="{BOOK}">Book a call</a></div></header>
 <main id="main">{body}</main>
-<footer><div class="wrap"><span>&copy; 2026 Northclear Media, British Columbia, Canada</span><a href="mailto:{MAIL}">{MAIL}</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer></body></html>'''
+<footer><div class="wrap"><span>&copy; 2026 Northclear Media, British Columbia, Canada</span><a href="mailto:{MAIL}">{MAIL}</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div></footer></body></html>''')
 home=f'''
 <section class="hero"><svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E9BFF"/><stop offset=".45" stop-color="#3557D6" stop-opacity=".55"/><stop offset="1" stop-color="#FF8A5C" stop-opacity=".5"/></linearGradient></defs><path d="M45.2 17.3A21.5 21.5 0 1 1 18.8 17.3" fill="none" stroke="url(#g)" stroke-width="8.5"/><circle cx="32" cy="9.5" r="6" fill="#FF8A5C"/></svg>
 <div class="wrap"><div><h1>{LN('Know which','ads bring','you clients.')}</h1>
@@ -88,19 +104,21 @@ home=f'''
 <section class="end gap">{ICON('#fff','#FF8A5C')}<div class="wrap"><h2 class="t">{LN('Let&rsquo;s find out if ads','make sense for you.')}</h2><p>Book 30 minutes. If you&rsquo;re not ready for a call, send your question by email.</p><div class="acts"><a class="btn" href="{BOOK}">Book a call</a><a class="ask" href="{ASK}">Ask a question</a></div></div></section>
 '''
 priv=f'''<div class="wrap"><div class="legal"><h1>Privacy</h1><p>Last updated: {DATE}</p>
-<h2>What we collect</h2><p>If you email us, we receive your address and whatever you write. If you book a call, we receive the details you enter in the booking page and in the short questionnaire that follows.</p>
-<h2>How we use it</h2><p>To answer you, prepare for the call and, if you become a client, to do the work. We don&rsquo;t sell your information.</p>
-<h2>Services involved</h2><p>Bookings run on TidyCal and the questionnaire on TinyCommand. This site is hosted on GitHub Pages and loads its fonts from Google Fonts. These companies may process technical data such as your IP address, and may store data outside Canada.</p>
-<h2>Your choices</h2><p>You can ask what we hold about you, correct it or have it deleted. Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div></div>'''
+<h2>What we collect</h2><p>If you email us, we receive your address and whatever you write. If you book a call, we receive the details you enter in the booking page and in the short questionnaire that follows. When you visit the site we also collect usage data: pages viewed, buttons clicked, approximate location, device type and the site or ad you came from.</p>
+<h2>How we use it</h2><p>To answer you, prepare for the call and, if you become a client, to do the work. We use usage data to see how people find the site and what to improve. We don&rsquo;t sell your information.</p>
+<h2>Services involved</h2><p>We measure visits and bookings with Google Tag Manager and Google Analytics, which use cookies. Bookings run on TidyCal and the questionnaire on TinyCommand. This site is hosted on GitHub Pages and loads its fonts from Google Fonts. These companies may process technical data such as your IP address, and may store data outside Canada.</p>
+<h2>Your choices</h2><p>You can block cookies in your browser, or use Google&rsquo;s <a href="https://tools.google.com/dlpage/gaoptout">Analytics opt-out add-on</a>. The site works the same without them.</p><p>You can ask what we hold about you, correct it or have it deleted. Write to <a href="mailto:{MAIL}">{MAIL}</a>.</p></div></div>'''
 terms=f'''<div class="wrap"><div class="legal"><h1>Terms</h1><p>Last updated: {DATE}</p>
 <h2>About this site</h2><p>This site describes the services of Northclear Media. It is general information, not a contract or a promise of results. Work starts only after both sides sign a written agreement, and that agreement sets the price and the terms.</p>
 <h2>Examples</h2><p>The sample report, booking examples and workflow on this site use made-up data to show how we work.</p>
 <h2>Law</h2><p>These terms follow the laws of British Columbia, Canada.</p><h2>Contact</h2><p><a href="mailto:{MAIL}">{MAIL}</a></p></div></div>'''
 D='Paid ads agency in British Columbia. We plan, run and track Google Ads, Meta Ads and more, so you see which ads bring in clients and what each one costs.'
-for f,h in {'index.html':page('Northclear Media | Google Ads and Meta Ads Agency in BC',D,home,True),'privacy.html':page('Privacy | Northclear Media','How Northclear Media handles your information.',priv,f='privacy.html'),'terms.html':page('Terms | Northclear Media','Terms for the Northclear Media website.',terms,f='terms.html')}.items(): Path(f).write_text(h,encoding='utf-8')
+for f,h in {'index.html':page('Northclear Media | Google Ads and Meta Ads Agency in BC',D,home,True),'privacy.html':page('Privacy | Northclear Media','How Northclear Media collects, uses and protects your information when you visit the site, send an email or book a call.',priv,f='privacy.html'),'terms.html':page('Terms | Northclear Media','Terms for using the Northclear Media website: what the site covers, how examples are used and which law applies.',terms,f='terms.html')}.items(): Path(f).write_text(h,encoding='utf-8')
 Path('robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
-Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{x}</loc></url>' for x in ['','privacy.html','terms.html'])+'</urlset>\n')
-lost='<div class="wrap"><div class="legal"><h1>Page not found</h1><p>This page doesn&rsquo;t exist or has moved.</p><p><a href="index.html">Go to the home page</a></p></div></div>'
+from datetime import datetime
+MOD=datetime.strptime(DATE,'%B %d, %Y').strftime('%Y-%m-%d')
+Path('sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{SITE}{x}</loc><lastmod>{MOD}</lastmod></url>' for x in ['','privacy.html','terms.html'])+'</urlset>\n')
+lost='<div class="wrap"><div class="legal"><h1>Page not found</h1><p>This page doesn&rsquo;t exist or has moved.</p><p><a href="/">Go to the home page</a></p></div></div>'
 h=page('Page not found | Northclear Media','This page does not exist.',lost,f='404.html')
 import re
 h=re.sub(r'<link rel="canonical"[^>]*>','',h)
